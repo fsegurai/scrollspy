@@ -1,0 +1,51 @@
+body {
+  margin: 0;
+  display: flex;
+  font-family: system-ui, sans-serif;
+  color: #1f2937;
+}
+
+#toc {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  width: 160px;
+  padding: 16px;
+}
+
+#toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#toc a {
+  display: block;
+  padding: 6px 10px;
+  border-left: 3px solid transparent;
+  color: #6b7280;
+  text-decoration: none;
+}
+
+/* ScrollSpy adds `active` to the closest <li> of the matching link. */
+#toc li.active > a {
+  border-left-color: #7c3aed;
+  color: #7c3aed;
+  font-weight: 600;
+}
+
+main {
+  flex: 1;
+  padding: 0 24px;
+}
+
+section {
+  min-height: 80vh;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+/* Padding instead of margin keeps the first section at the top, so it is active on load. */
+section h2 {
+  margin-top: 0;
+  padding-top: 24px;
+}

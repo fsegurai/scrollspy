@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ScrollSpy - basic</title>
+</head>
+<body>
+  <!-- Each link points to a section id with a hash fragment. -->
+  <nav id="toc">
+    <ul>
+      <li><a href="#intro">Intro</a></li>
+      <li><a href="#install">Install</a></li>
+      <li><a href="#usage">Usage</a></li>
+      <li><a href="#styling">Styling</a></li>
+      <li><a href="#cleanup">Clean up</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <section id="intro">
+      <h2>Intro</h2>
+      <p>Scroll this page: the link of the section in view gets the <code>active</code> class.</p>
+    </section>
+    <section id="install">
+      <h2>Install</h2>
+      <p>Install the package with your package manager of choice.</p>
+    </section>
+    <section id="usage">
+      <h2>Usage</h2>
+      <p>Create one instance with the selector of the navigation container.</p>
+    </section>
+    <section id="styling">
+      <h2>Styling</h2>
+      <p>Style <code>li.active &gt; a</code> to highlight the current link.</p>
+    </section>
+    <section id="cleanup">
+      <h2>Clean up</h2>
+      <p>Call <code>destroy()</code> when the page goes away.</p>
+    </section>
+  </main>
+</body>
+</html>

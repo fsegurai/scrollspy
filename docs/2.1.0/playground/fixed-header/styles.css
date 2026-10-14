@@ -1,0 +1,56 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: #1f2937;
+}
+
+#site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 64px;
+  padding: 0 16px;
+  background: #111827;
+  color: #fff;
+}
+
+#toc {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+}
+
+#toc a {
+  padding: 6px 10px;
+  border-radius: 6px;
+  color: #d1d5db;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Links without an <li> ancestor receive `active` themselves. */
+#toc a.active {
+  background: #f59e0b;
+  color: #111827;
+  font-weight: 600;
+}
+
+main {
+  padding: 64px 24px 0;
+}
+
+section {
+  min-height: 80vh;
+  /* Keeps scrollIntoView() from hiding the heading behind the header. */
+  scroll-margin-top: 64px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+/* Padding instead of margin keeps the first section at the top, so it is active on load. */
+section h2 {
+  margin-top: 0;
+  padding-top: 24px;
+}

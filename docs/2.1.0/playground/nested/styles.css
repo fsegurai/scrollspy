@@ -1,0 +1,59 @@
+body {
+  margin: 0;
+  display: flex;
+  font-family: system-ui, sans-serif;
+  color: #1f2937;
+}
+
+#toc {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  width: 180px;
+  padding: 16px;
+}
+
+#toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#toc ul ul {
+  padding-left: 14px;
+}
+
+#toc a {
+  display: block;
+  padding: 4px 8px;
+  color: #6b7280;
+  text-decoration: none;
+}
+
+/* The active link itself. */
+#toc li.active > a {
+  color: #fff;
+  background: #059669;
+  border-radius: 4px;
+}
+
+/* Its ancestors, through the `nestedClass` option ("is-open" in main.js). */
+#toc li.is-open > a {
+  color: #059669;
+  font-weight: 600;
+}
+
+main {
+  flex: 1;
+  padding: 0 24px 40vh;
+}
+
+h2,
+h3 {
+  margin-top: 0;
+  padding-top: 24px;
+}
+
+p {
+  min-height: 50vh;
+}
