@@ -9,11 +9,3 @@ new ScrollSpy('#toc', {
   // Re-detect on window resize as well, since the header may wrap on narrow screens.
   reflow: true,
 });
-
-// Preview only: the sample runs in a srcdoc iframe, where a plain "#id" link would leave the page.
-document.querySelector('#toc').addEventListener('click', (event) => {
-  const link = event.target.closest('a[href^="#"]');
-  if (!link) return;
-  event.preventDefault();
-  document.getElementById(link.getAttribute('href').slice(1))?.scrollIntoView({ behavior: 'smooth' });
-});

@@ -42,11 +42,3 @@ document.getElementById('toggle').addEventListener('click', (event) => {
   event.target.textContent = running ? 'Destroy' : 'Init';
   console.log(running ? 'init()' : 'destroy()');
 });
-
-// Preview only: the sample runs in a srcdoc iframe, where a plain "#id" link would leave the page.
-document.getElementById('toc').addEventListener('click', (event) => {
-  const link = event.target.closest('a[href^="#"]');
-  if (!link) return;
-  event.preventDefault();
-  document.getElementById(link.getAttribute('href').slice(1))?.scrollIntoView({ behavior: 'smooth' });
-});

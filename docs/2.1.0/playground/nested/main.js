@@ -16,11 +16,3 @@ document.addEventListener('gumshoeactivate', (event) => {
     if (!item.contains(event.detail.nav)) item.classList.remove('is-open');
   });
 });
-
-// Preview only: the sample runs in a srcdoc iframe, where a plain "#id" link would leave the page.
-document.querySelector('#toc').addEventListener('click', (event) => {
-  const link = event.target.closest('a[href^="#"]');
-  if (!link) return;
-  event.preventDefault();
-  document.getElementById(link.getAttribute('href').slice(1))?.scrollIntoView({ behavior: 'smooth' });
-});
