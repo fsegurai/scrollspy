@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ScrollSpy - nested navigation</title>
+</head>
+<body>
+  <!-- Sub-sections are nested lists; their parent <li> gets the nestedClass. -->
+  <nav id="toc">
+    <ul>
+      <li>
+        <a href="#basics">Basics</a>
+        <ul>
+          <li><a href="#basics-markup">Markup</a></li>
+          <li><a href="#basics-script">Script</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#options">Options</a>
+        <ul>
+          <li><a href="#options-offset">offset</a></li>
+          <li><a href="#options-nested">nested</a></li>
+          <li><a href="#options-events">events</a></li>
+        </ul>
+      </li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <h2 id="basics">Basics</h2>
+    <p>A parent heading with two sub-sections.</p>
+    <h3 id="basics-markup">Markup</h3>
+    <p>Each link points to a heading id.</p>
+    <h3 id="basics-script">Script</h3>
+    <p>One instance handles the whole tree.</p>
+
+    <h2 id="options">Options</h2>
+    <p>While a sub-section is active, "Options" stays highlighted as its parent.</p>
+    <h3 id="options-offset">offset</h3>
+    <p>Moves the activation line down.</p>
+    <h3 id="options-nested">nested</h3>
+    <p>Adds <code>nestedClass</code> to ancestor list items of the active link.</p>
+    <h3 id="options-events">events</h3>
+    <p>Dispatches activate and deactivate events.</p>
+
+    <h2 id="faq">FAQ</h2>
+    <p>The last section, activated near the end of the page.</p>
+  </main>
+</body>
+</html>
