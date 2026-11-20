@@ -240,7 +240,6 @@ describe('Scrollspy', () => {
 
   test('isNewActive returns true when different, false when same', () => {
     const sp = new ScrollSpy('#nav');
-    // biome-ignore lint/complexity/useLiteralKeys: root tsconfig requires bracket access for index-signature types
     (sp as unknown as Record<string, unknown>)['current'] = [section1];
     expect(sp.isNewActive([section2!])).toBe(true);
     expect(sp.isNewActive([section1!])).toBe(false);
@@ -335,7 +334,6 @@ describe('Scrollspy', () => {
       // eslint-disable-next-line @typescript-eslint/no-empty-function
       disconnect: () => {},
     };
-    // biome-ignore lint/complexity/useLiteralKeys: root tsconfig requires bracket access for index-signature types
     (sp as unknown as Record<string, unknown>)['_observer'] = mockObserver;
     sp.destroy();
 
@@ -632,7 +630,6 @@ describe('Scrollspy', () => {
 
   test('destroyListeners handles empty listeners array', () => {
     const sp = new ScrollSpy('#nav');
-    // biome-ignore lint/complexity/useLiteralKeys: root tsconfig requires bracket access for index-signature types
     (sp as unknown as Record<string, unknown>)['_listeners'] = [];
 
     expect(() => sp.destroyListeners()).not.toThrow();
@@ -741,7 +738,6 @@ describe('Scrollspy', () => {
 
   test('destroy without observer does not throw', () => {
     const sp = new ScrollSpy('#nav');
-    // biome-ignore lint/complexity/useLiteralKeys: root tsconfig requires bracket access for index-signature types
     (sp as unknown as Record<string, unknown>)['_observer'] = null;
 
     expect(() => sp.destroy()).not.toThrow();
@@ -814,9 +810,226 @@ describe('Scrollspy', () => {
 
   test('destroyListeners when listeners is falsy', () => {
     const sp = new ScrollSpy('#nav');
-    // biome-ignore lint/complexity/useLiteralKeys: root tsconfig requires bracket access for index-signature types
     (sp as unknown as Record<string, unknown>)['_listeners'] = null;
 
     expect(() => sp.destroyListeners()).not.toThrow();
+  });
+
+  describe('element inputs, ARIA and callbacks', () => {
+    const link = (id: string) => nav?.querySelector(`a[href="#${id}"]`) as HTMLAnchorElement;
+
+    test('accepts the navigation element itself instead of a selector', () => {
+      const sp = new ScrollSpy(nav as HTMLElement);
+      expect(sp.nav).toBe(nav);
+      const contents = getPrivateMembers(sp, 'contents').contents as Element[];
+      expect(contents).toEqual([section1!, section2!, section3!]);
+      expect(link('section1').parentElement?.classList.contains('active')).toBe(true);
+    });
+
+    test('does nothing when the navigation element is null', () => {
+      const sp = new ScrollSpy(null as unknown as Element);
+      expect(sp.nav).toBeNull();
+      expect(getPrivateMembers(sp, '_listeners')._listeners).toEqual([]);
+    });
+
+    test('contents option limits tracking to the given elements, matched by id', () => {
+      const sp = new ScrollSpy(nav as HTMLElement, { contents: [section1!, section3!] });
+      const members = getPrivateMembers(sp, 'contents', 'navMap');
+      expect(members.contents).toEqual([section1!, section3!]);
+      expect((members.navMap as Map<string, Element>).has('section2')).toBe(false);
+    });
+
+    test('contents option resolves targets that document.getElementById cannot reach', () => {
+      const detached = document.createElement('div');
+      detached.id = 'outside';
+      const ul = nav?.querySelector('ul') as HTMLUListElement;
+      ul.insertAdjacentHTML('beforeend', '<li><a href="#outside">Outside</a></li>');
+
+      const sp = new ScrollSpy(nav as HTMLElement, { contents: [detached] });
+      const members = getPrivateMembers(sp, 'contents', 'navMap');
+      expect(members.contents).toEqual([detached]);
+      expect((members.navMap as Map<string, Element>).get('outside')?.getAttribute('href')).toBe('#outside');
+    });
+
+    test('sets aria-current="location" on the active link only', () => {
+      const sp = new ScrollSpy('#nav');
+      expect(link('section1').getAttribute('aria-current')).toBe('location');
+      expect(link('section2').hasAttribute('aria-current')).toBe(false);
+
+      (window as unknown as { pageYOffset: number }).pageYOffset = 200;
+      sp.detect();
+      expect(link('section1').hasAttribute('aria-current')).toBe(false);
+      expect(link('section2').getAttribute('aria-current')).toBe('location');
+    });
+
+    test('destroy removes aria-current from the active link', () => {
+      const sp = new ScrollSpy('#nav');
+      sp.destroy();
+      expect(nav?.querySelector('[aria-current]')).toBeNull();
+    });
+
+    test('activeClass replaces the default active class', () => {
+      const sp = new ScrollSpy('#nav', { activeClass: 'is-current' });
+      const item1 = link('section1').parentElement as HTMLElement;
+      expect(item1.classList.contains('is-current')).toBe(true);
+      expect(item1.classList.contains('active')).toBe(false);
+
+      (window as unknown as { pageYOffset: number }).pageYOffset = 200;
+      sp.detect();
+      expect(item1.classList.contains('is-current')).toBe(false);
+      expect((link('section2').parentElement as HTMLElement).classList.contains('is-current')).toBe(true);
+    });
+
+    test('activeClass works with nested navigation', () => {
+      document.body.innerHTML = `
+        <nav id="nav"><ul>
+          <li id="parent"><a href="#a">A</a><ul><li><a href="#b">B</a></li></ul></li>
+        </ul></nav>
+        <div id="a"></div><div id="b"></div>
+      `;
+      const navEl = document.getElementById('nav') as HTMLElement;
+      const sp = new ScrollSpy(navEl, { activeClass: 'on', nested: true, contents: [document.getElementById('b')!] });
+      expect(document.getElementById('parent')?.classList.contains('active-parent')).toBe(true);
+      sp.destroy();
+      expect(navEl.querySelector('.on')).toBeNull();
+    });
+
+    test('onActivate receives the content and its nav item', () => {
+      const calls: [Element, Element][] = [];
+      const sp = new ScrollSpy('#nav', { onActivate: (content, navItem) => calls.push([content, navItem]) });
+      expect(calls).toEqual([[section1!, link('section1').parentElement as Element]]);
+
+      (window as unknown as { pageYOffset: number }).pageYOffset = 200;
+      sp.detect();
+      expect(calls[1]).toEqual([section2!, link('section2').parentElement as Element]);
+    });
+
+    test('deactivateAll clears the nested class from parent items that are not active', () => {
+      document.body.innerHTML = `
+        <nav id="nav"><ul>
+          <li id="parent"><a href="#a">A</a><ul><li><a href="#b">B</a></li></ul></li>
+        </ul></nav>
+        <div id="a"></div><div id="b"></div>
+      `;
+      const navEl = document.getElementById('nav') as HTMLElement;
+      const sp = new ScrollSpy(navEl, { nested: true, contents: [document.getElementById('b')!] });
+      expect(document.getElementById('parent')?.classList.contains('active-parent')).toBe(true);
+
+      sp.deactivateAll();
+      expect(navEl.querySelector('.active-parent')).toBeNull();
+    });
+
+    test('deactivateAll leaves the nested class alone when nested is disabled', () => {
+      document.body.innerHTML = `
+        <nav id="nav"><ul><li id="keep" class="active-parent"><a href="#a">A</a></li></ul></nav>
+        <div id="a"></div>
+      `;
+      const sp = new ScrollSpy('#nav');
+      sp.deactivateAll();
+      expect(document.getElementById('keep')?.classList.contains('active-parent')).toBe(true);
+    });
+
+    test('onActivate is called even when events are disabled', () => {
+      let called = 0;
+      new ScrollSpy('#nav', { events: false, onActivate: () => called++ });
+      expect(called).toBe(1);
+    });
+  });
+
+  describe('trigger: intersection', () => {
+    type Callback = (entries: unknown[]) => void;
+    class FakeIntersectionObserver {
+      static instances: FakeIntersectionObserver[] = [];
+      observed: Element[] = [];
+      disconnected = false;
+      constructor(
+        public callback: Callback,
+        public options: IntersectionObserverInit,
+      ) {
+        FakeIntersectionObserver.instances.push(this);
+      }
+      observe(element: Element) {
+        this.observed.push(element);
+      }
+      disconnect() {
+        this.disconnected = true;
+        this.observed = [];
+      }
+    }
+    const g = globalThis as unknown as { IntersectionObserver: unknown; requestAnimationFrame: unknown };
+    let originalIO: unknown;
+    let originalRaf: unknown;
+
+    beforeEach(() => {
+      FakeIntersectionObserver.instances = [];
+      originalIO = g.IntersectionObserver;
+      originalRaf = g.requestAnimationFrame;
+      g.IntersectionObserver = FakeIntersectionObserver;
+      g.requestAnimationFrame = (fn: () => void) => {
+        fn();
+        return 1;
+      };
+    });
+
+    afterEach(() => {
+      g.IntersectionObserver = originalIO;
+      g.requestAnimationFrame = originalRaf;
+    });
+
+    const windowListeners = () =>
+      spyScroll.mock.calls.filter(([type]) => type === 'scroll' || type === 'resize').length;
+
+    test('observes the contents instead of adding scroll or resize listeners', () => {
+      const before = windowListeners();
+      new ScrollSpy('#nav', { trigger: 'intersection', reflow: true });
+      expect(windowListeners()).toBe(before);
+      const [io] = FakeIntersectionObserver.instances;
+      expect(io.observed).toEqual([section1!, section2!, section3!]);
+    });
+
+    test('maps offset to the rootMargin top edge', () => {
+      new ScrollSpy('#nav', { trigger: 'intersection', offset: 64 });
+      expect(FakeIntersectionObserver.instances[0].options.rootMargin).toBe('-64px 0px 0px 0px');
+    });
+
+    test('evaluates a function offset when the observer is created', () => {
+      new ScrollSpy('#nav', { trigger: 'intersection', offset: () => 10 });
+      expect(FakeIntersectionObserver.instances[0].options.rootMargin).toBe('-10px 0px 0px 0px');
+    });
+
+    test('an intersection change re-runs detection', () => {
+      new ScrollSpy('#nav', { trigger: 'intersection' });
+      (window as unknown as { pageYOffset: number }).pageYOffset = 200;
+      FakeIntersectionObserver.instances[0].callback([]);
+      expect(nav?.querySelector('a[href="#section2"]')?.getAttribute('aria-current')).toBe('location');
+    });
+
+    test('refresh re-observes the current contents', () => {
+      const sp = new ScrollSpy('#nav', { trigger: 'intersection' });
+      document.getElementById('section3')?.remove();
+      sp.refresh();
+      const io = FakeIntersectionObserver.instances.at(-1) as FakeIntersectionObserver;
+      expect(io.observed).toEqual([section1!, section2!]);
+    });
+
+    test('destroy disconnects the observer', () => {
+      const sp = new ScrollSpy('#nav', { trigger: 'intersection' });
+      sp.destroy();
+      expect(FakeIntersectionObserver.instances[0].disconnected).toBe(true);
+    });
+
+    test('falls back to scroll listeners when IntersectionObserver is unavailable', () => {
+      g.IntersectionObserver = undefined;
+      const before = windowListeners();
+      new ScrollSpy('#nav', { trigger: 'intersection' });
+      expect(windowListeners()).toBe(before + 1);
+    });
+
+    test('the default trigger still uses scroll listeners', () => {
+      const before = windowListeners();
+      new ScrollSpy('#nav');
+      expect(windowListeners()).toBe(before + 1);
+      expect(FakeIntersectionObserver.instances).toHaveLength(0);
+    });
   });
 });

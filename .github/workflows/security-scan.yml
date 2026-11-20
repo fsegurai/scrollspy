@@ -1,144 +1,140 @@
-name: Security Scan
+# Security scan: CodeQL (JavaScript/TypeScript, results in the Security tab), a Trivy filesystem scan and a `bun audit`
+# reported in the job summary, never a failure.
+# Triggers: pushes and pull requests to main, weekly (Monday 02:00 UTC), and on demand.
+# Azure DevOps is the source repository: its build pipeline (`pipelines/.ado/build-pipeline.yml`, MIRROR stage) pushes
+# main to this public GitHub mirror, so a merge on GitHub is overwritten by the next push; changes are applied in Azure
+# DevOps. The ADO PR pipeline (`pipelines/.ado/pr-pipeline.yml`) runs with `security: false`, so no Trivy scan runs
+# there: the Trivy filesystem scan (critical and high findings, reported in the Security tab and an artifact, never a
+# failure) runs here.
+# The mirror is public, so CodeQL needs no GitHub Advanced Security licence and is not gated by a variable.
+name: Security scan
 
 on:
   push:
-    branches: ['main']
+    branches: [main]
   pull_request:
-    branches: ['main']
+    branches: [main]
   schedule:
-    # Run weekly on Monday at 2 AM UTC
     - cron: '0 2 * * 1'
   workflow_dispatch:
 
 permissions:
   contents: read
-  security-events: write
-  pull-requests: write
-  issues: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Explicit bash runs every step with `-eo pipefail`, so a failing command fails its step even when piped.
+defaults:
+  run:
+    shell: bash
 
 jobs:
   codeql:
-    name: CodeQL Analysis
+    name: CodeQL
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
+    permissions:
+      actions: read # CodeQL reads the workflow run metadata
+      contents: read
+      security-events: write # uploads the results to code scanning
     strategy:
       fail-fast: false
       matrix:
-        language: ['javascript']
+        language: [javascript-typescript]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.language }}
+          # JavaScript/TypeScript is analyzed from source; no build is needed.
+          build-mode: none
 
-      - name: Autobuild
-        uses: github/codeql-action/autobuild@v4
-
-      - name: Perform CodeQL Analysis
+      - name: Perform CodeQL analysis
         uses: github/codeql-action/analyze@v4
         with:
           category: '/language:${{ matrix.language }}'
 
-  dependency-check:
-    name: Dependency Vulnerability Scan
+  audit:
+    name: Dependency audit
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version: ${{ vars.BUN_VERSION || '1.4.3' }}
 
+      # --ignore-scripts skips the Husky `prepare` hook; no step below needs a lifecycle script.
       - name: Install dependencies
-        run: bun install
+        run: bun install --frozen-lockfile --ignore-scripts
 
-      - name: Run bun audit
-        id: audit
+      - name: Bun audit (reported, not failing)
         run: |
-          echo "Running dependency audit..."
-          bun audit --production || EXIT_CODE=$?
-          exit ${EXIT_CODE:-0}
-        continue-on-error: true
+          status=0
+          bun audit > audit.txt 2>&1 || status=$?
+          cat audit.txt
+          {
+            echo "## Bun audit"
+            echo ""
+            if [ "$status" -eq 0 ]; then
+              echo "No advisories."
+            else
+              echo "Advisories found (exit code $status): reported, not a failure. Fixes are applied in Azure DevOps."
+            fi
+            echo ""
+            echo '```'
+            cat audit.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Comment on PR if vulnerabilities found
-        if: github.event_name == 'pull_request' && steps.audit.outcome == 'failure'
-        uses: actions/github-script@v6
-        with:
-          script: |
-            github.rest.issues.createComment({
-              issue_number: context.issue.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              body: '⚠️ **Dependency Audit Warning**\n\nVulnerabilities detected in dependencies. Run `bun audit` locally for details.'
-            })
-
-  trivy-fs-scan:
-    name: Trivy Filesystem Scan
+  trivy:
+    name: Trivy filesystem scan
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    permissions:
+      actions: read # upload-sarif reads the workflow run metadata
+      contents: read
+      security-events: write # uploads the results to code scanning
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
-
-      - name: Run Trivy filesystem scan
-        uses: aquasecurity/trivy-action@master
+        uses: actions/checkout@v7
         with:
-          scan-type: 'fs'
-          scan-ref: '.'
-          format: 'sarif'
-          output: 'trivy-results.sarif'
-          severity: 'CRITICAL,HIGH'
+          persist-credentials: false
 
-      - name: Upload Trivy results to GitHub Security tab
+      # Pinned by a verified commit (hash-pin policy in .github/zizmor.yml). Exit code 0: findings are reported.
+      - name: Run Trivy (filesystem)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: CRITICAL,HIGH
+          format: sarif
+          output: trivy-results.sarif
+
+      - name: Upload Trivy results to code scanning
+        if: ${{ !cancelled() && hashFiles('trivy-results.sarif') != '' }}
         uses: github/codeql-action/upload-sarif@v4
-        if: always()
         with:
-          sarif_file: 'trivy-results.sarif'
-          category: 'trivy-fs'
+          sarif_file: trivy-results.sarif
+          category: trivy-fs
 
       - name: Upload Trivy report
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
-        if: always()
         with:
           name: trivy-fs-report
           path: trivy-results.sarif
+          if-no-files-found: ignore
           retention-days: 30
-
-  security-summary:
-    name: Security Summary
-    runs-on: ubuntu-latest
-    needs: [codeql, dependency-check, trivy-fs-scan]
-    if: always()
-    steps:
-      - name: Create security summary
-        uses: actions/github-script@v6
-        with:
-          script: |
-            const codeqlStatus = '${{ needs.codeql.result }}';
-            const depStatus = '${{ needs.dependency-check.result }}';
-            const trivyStatus = '${{ needs.trivy-fs-scan.result }}';
-            
-            let summary = '## 🔒 Security Scan Summary\n\n';
-            summary += `- CodeQL: ${codeqlStatus === 'success' ? '✅' : '⚠️'}\n`;
-            summary += `- Dependency Audit: ${depStatus === 'success' ? '✅' : '⚠️'}\n`;
-            summary += `- Trivy Scan: ${trivyStatus === 'success' ? '✅' : '⚠️'}\n`;
-            
-            if (context.eventName === 'pull_request') {
-              github.rest.issues.createComment({
-                issue_number: context.issue.number,
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                body: summary
-              });
-            }
-
-      - name: Report job status
-        if: failure()
-        run: echo "Security scan failed. Check GitHub Security tab for details."
-

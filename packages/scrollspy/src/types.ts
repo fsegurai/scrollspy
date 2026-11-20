@@ -3,9 +3,9 @@
  */
 export interface ScrollSpyOptions {
   /**
-   * Selector for the navigation element. Default: '#nav'
+   * The navigation element, or a selector for it. Overrides the constructor's first argument.
    */
-  nav?: string;
+  nav?: string | Element;
 
   /**
    * Selector for content elements to track. Default: '[data-gumshoe]'
@@ -61,6 +61,33 @@ export interface ScrollSpyOptions {
    * Selector for nav items (anchors). Defaults to 'a[href*="#"]'.
    */
   navItemSelector?: string;
+
+  /**
+   * Class added to the active nav item (the closest `li`, or the link itself). Default: 'active'
+   */
+  activeClass?: string;
+
+  /**
+   * What re-runs detection. 'scroll' (default) listens to window scroll (and resize with `reflow`).
+   * 'intersection' observes the tracked contents with an `IntersectionObserver` instead, whose top
+   * margin is `offset` (a function offset is read once, when the observer is created). Detection then
+   * runs when a section crosses the offset line or changes visibility, so the `bottomThreshold` rule
+   * applies at those moments only. Falls back to 'scroll' where `IntersectionObserver` is unavailable.
+   */
+  trigger?: 'scroll' | 'intersection';
+
+  /**
+   * Content elements to track. When set, nav fragments are matched against these elements' ids
+   * instead of `document.getElementById`, so targets in a shadow root or outside the document work.
+   * Default: null (look targets up in the document)
+   */
+  contents?: Element[] | null;
+
+  /**
+   * Called each time a content element becomes active, with its nav item (the closest `li`, or the link).
+   * Runs whether or not `events` is enabled. Default: null
+   */
+  onActivate?: ((content: Element, navItem: Element) => void) | null;
 }
 
 /**

@@ -11,6 +11,72 @@ No changes have been made yet.
 
 ---
 
+## [2.2.0] - 2026-11-19
+
+### ✨ Features
+
+- **Element inputs** — the constructor (and the `nav` option) accepts the navigation `Element` as well as a selector,
+  so components can create their own instance without a global id. The 2.x selector API is unchanged.
+- **`contents` option** — an `Element[]` of sections to track; nav fragments are matched against their ids instead of
+  `document.getElementById`.
+- **`aria-current="location"`** on the active link, removed on deactivation and on `destroy()`.
+- **`trigger: 'intersection'` (opt-in)** — re-runs detection from an `IntersectionObserver` on the tracked sections
+  instead of window scroll/resize listeners; `offset` becomes the observer's top margin. The default stays `'scroll'`.
+- **`activeClass` option** (default `'active'`) and **`onActivate(content, navItem)`** callback (runs even with
+  `events: false`).
+
+### 🐛 Fixes
+
+- **Nested navigation** — with `nested: true`, `deactivateAll()` now clears `nestedClass` from every parent item, so
+  parents no longer keep `active-parent` after the active section moves elsewhere.
+
+### 🔐 Security
+
+- **Update dependencies** — address potential vulnerabilities and/or improvements in development dependencies.
+	- Dependencies
+		- `marked` from `18.0.13` to `18.2.1`
+	- Dev Dependencies
+		- `@biomejs/biome` from `2.5.14` to `2.6.8`
+		- `@types/node` from `26.6.2` to `26.6.6`
+		- `bun-types` from `1.4.2` to `1.4.5`
+		- `jsdom` from `30.1.0` to `31.0.1`
+		- `portless` from `0.15.6` to `0.18.1`
+		- `rimraf` from `6.1.3` to `6.1.4`
+		- `vite` from `8.3.0` to `8.3.8`
+		- `vite-plugin-dts` from `5.1.1` to `5.1.2`
+
+### 🔧 Infrastructure
+
+- **Biome 2.6** — migrated `biome.json` to the `2.6.8` schema and excluded `*.md`, `*.yml` and `*.yaml`, which Biome
+  2.6 now checks by default, so the lint scope stays the same as with 2.5.
+- **manifest-generator 1.2.0** — the docs manifests use `@fsegurai/manifest-generator` `^1.2.0`, exempt from
+  `minimumReleaseAge` as a first-party package; the generated docs output is unchanged.
+- **GitHub workflows** — one layout shared with the other Bun libraries (same jobs, triggers, permissions and
+  concurrency; only the repository's own scripts differ). Every workflow states its purpose, triggers and relation to
+  Azure DevOps (the source repository that mirrors to GitHub); read-only token by default with write scopes only on
+  the job that needs them; `shell: bash` everywhere, so piped commands fail on error (pipefail); `timeout-minutes` on
+  every job; `actions/checkout@v7`, `actions/github-script@v9`, `actions/labeler@v7`, `actions/upload-artifact@v7` and
+  `github/codeql-action@v4`; Bun pinned through `vars.BUN_VERSION` (default `1.4.3`) with `bun install
+  --frozen-lockfile --ignore-scripts`; checkouts without persisted credentials. Results go to job summaries; only
+  `pr_triage.yml` comments on pull requests (labels, assignment, a welcome on `opened`, a Dependabot notice, the
+  modified packages in the description). Dependabot is monthly and grouped, ignores Bun majors (action majors are
+  still proposed), uses `ci`/`build` commit prefixes, and its pull requests are notices to apply in Azure DevOps.
+  CodeQL, a reported `bun audit` and a Trivy filesystem scan (pinned to a verified commit of
+  `aquasecurity/trivy-action` v0.36.0, was `@master`; kept because the Azure DevOps PR pipeline runs without its
+  security stage); tests with coverage in `test.yml`; fixed Markdown link checks and leftover references. The PR type
+  check fails again on errors (a `| head` pipe hid them); the 7 TS4111 errors it had hidden in `spec/index.test.ts`
+  are fixed.
+
+### 📚 Documentation
+
+- **Versioned docs for 2.2.0** — added `docs/2.2.0/` (content, playground, generated `manifest.json` and
+  `search-index.json`) with a what's-new page, new Element references and Intersection trigger feature pages, and a
+  playground sample using an element input with `trigger: 'intersection'`.
+
+**Full Changelog**: https://github.com/fsegurai/scrollspy/commits/v2.2.0
+
+---
+
 ## [2.1.0] - 2026-09-21
 
 ### 🔧 Infrastructure
@@ -339,7 +405,9 @@ No changes have been made yet.
 
 ---
 
-[unreleased]: https://github.com/fsegurai/scrollspy/compare/v2.1.0...HEAD
+[unreleased]: https://github.com/fsegurai/scrollspy/compare/v2.2.0...HEAD
+
+[2.2.0]: https://github.com/fsegurai/scrollspy/compare/v2.1.0...v2.2.0
 
 [2.1.0]: https://github.com/fsegurai/scrollspy/compare/v2.0.0...v2.1.0
 

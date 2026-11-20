@@ -1,0 +1,60 @@
+/* The fixed header sets the top spacing, so the preview's default body padding is dropped. */
+body {
+  margin: 0;
+  padding: 0;
+}
+
+#site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 64px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--pg-border);
+  background: var(--pg-surface-alt);
+}
+
+#toc {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+}
+
+#toc a {
+  padding: 6px 10px;
+  border-radius: var(--pg-radius);
+  color: var(--pg-text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+#toc a:hover {
+  color: var(--pg-text);
+}
+
+/* Links without an <li> ancestor receive `active` themselves. */
+#toc a.active {
+  background: var(--pg-primary);
+  color: var(--pg-on-primary);
+  font-weight: 600;
+}
+
+main {
+  padding: 64px 24px 0;
+}
+
+section {
+  min-height: 80vh;
+  /* Keeps scrollIntoView() from hiding the heading behind the header. */
+  scroll-margin-top: 64px;
+  border-bottom: 1px solid var(--pg-border);
+}
+
+/* Padding instead of margin keeps the first section at the top, so it is active on load. */
+section h2 {
+  margin-top: 0;
+  padding-top: 24px;
+}

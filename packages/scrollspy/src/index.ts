@@ -13,17 +13,18 @@ export default class ScrollSpy {
   private current: Element[];
   private navMap: Map<string, Element>;
   private _observer: MutationObserver | null;
+  private _intersection: IntersectionObserver | null;
   private _listeners: EventListener[];
 
   /**
    * Creates a new ScrollSpy instance
    *
-   * @param selector - The selector for the navigation container
+   * @param nav - The navigation container, or a selector for it
    * @param options - Configuration options for the ScrollSpy instance
    */
-  constructor(selector: string, options: ScrollSpyOptions = {}) {
+  constructor(nav: Element | string, options: ScrollSpyOptions = {}) {
     this.settings = {
-      nav: selector,
+      nav,
       content: '[data-gumshoe]',
       nested: false,
       nestedClass: 'active-parent',
@@ -34,6 +35,10 @@ export default class ScrollSpy {
       observe: false,
       fragmentAttribute: null,
       navItemSelector: 'a[href*="#"]',
+      activeClass: 'active',
+      trigger: 'scroll',
+      contents: null,
+      onActivate: null,
       ...options,
     } as Required<ScrollSpyOptions>;
 
@@ -42,6 +47,7 @@ export default class ScrollSpy {
     this.current = [];
     this.navMap = new Map();
     this._observer = null;
+    this._intersection = null;
     this._listeners = [];
 
     this.init();
@@ -68,7 +74,9 @@ export default class ScrollSpy {
    * detecting changes, and setting up event listeners.
    */
   init(): void {
-    this.nav = document.querySelector(this.settings.nav);
+    const { nav } = this.settings;
+    this.nav =
+      typeof nav === 'string' ? document.querySelector<HTMLElement>(nav) : ((nav as HTMLElement | null) ?? null);
     if (!this.nav) return;
 
     this.getContents();
@@ -83,10 +91,12 @@ export default class ScrollSpy {
    * and maps them to corresponding target elements within the document based on their ID.
    * Populates the `contents` and `navMap` properties with the targets and their references.
    * This method uses the `fragmentAttribute` setting to determine how to find the target elements.
+   * When the `contents` option is set, targets are looked up among those elements instead of the document.
    */
   getContents(): void {
     let navItems: NodeListOf<Element>;
-    const { fragmentAttribute, navItemSelector } = this.settings;
+    const { fragmentAttribute, navItemSelector, contents } = this.settings;
+    const contentsById = contents ? new Map(contents.map((element) => [element.id, element])) : null;
 
     if (fragmentAttribute) {
       navItems =
@@ -118,7 +128,7 @@ export default class ScrollSpy {
 
       if (!fragment) return;
 
-      const target = document.getElementById(fragment);
+      const target = contentsById ? contentsById.get(fragment) : document.getElementById(fragment);
       if (target?.id) {
         this.contents.push(target);
         this.navMap.set(target.id, item);
@@ -231,22 +241,32 @@ export default class ScrollSpy {
 
   /**
    * Deactivates all elements marked as active within the navigation element.
-   * Removes the 'active' class from all elements. If nested settings are enabled,
-   * it also removes the specified nested class from those elements.
+   * Removes the `activeClass` (default 'active') from all elements and `aria-current="location"`
+   * from the active links. If nested settings are enabled, it also removes the specified nested
+   * class from every element in the navigation, including parent items that were never active.
    */
   deactivateAll(): void {
-    this.nav?.querySelectorAll('.active').forEach((item) => {
-      item.classList.remove('active');
-      if (this.settings.nested) {
-        item.classList.remove(this.settings.nestedClass);
-      }
+    const { activeClass, nested, nestedClass } = this.settings;
+    const cssEscape = (globalThis as { CSS?: { escape?: (value: string) => string } }).CSS?.escape;
+    const classSelector = (name: string) => `.${cssEscape ? cssEscape(name) : name}`;
+    this.nav?.querySelectorAll(classSelector(activeClass)).forEach((item) => {
+      item.classList.remove(activeClass);
+    });
+    if (nested && nestedClass) {
+      this.nav?.querySelectorAll(classSelector(nestedClass)).forEach((item) => {
+        item.classList.remove(nestedClass);
+      });
+    }
+    this.nav?.querySelectorAll('[aria-current="location"]').forEach((item) => {
+      item.removeAttribute('aria-current');
     });
   }
 
   /**
    * Emits a 'deactivate' event for the previously active content, then activates the provided
-   * content items by adding an 'active' class to corresponding navigation items, handling nested
-   * navigation, and emitting an 'activate' event.
+   * content items by adding the `activeClass` to corresponding navigation items, marking their link
+   * with `aria-current="location"`, handling nested navigation, emitting an 'activate' event and
+   * calling `onActivate`.
    *
    * @param active - An array of elements to be activated. Each element represents a piece of
    * content that corresponds to a navigation item.
@@ -260,9 +280,11 @@ export default class ScrollSpy {
     active.forEach((content) => {
       const navItem = this.getNavItem(content);
       if (navItem) {
-        navItem.classList.add('active');
+        navItem.classList.add(this.settings.activeClass);
+        this.navMap.get(content.id)?.setAttribute('aria-current', 'location');
         this.addNestedNavigation(navItem);
         this.emitEvent('activate', content, navItem);
+        this.settings.onActivate?.(content, navItem);
       }
     });
 
@@ -322,8 +344,9 @@ export default class ScrollSpy {
   }
 
   /**
-   * Sets up event listeners for scroll and, optionally, resize events.
-   * These events trigger the detect method after debouncing via requestAnimationFrame.
+   * Sets up the detection trigger. With `trigger: 'intersection'` (and `IntersectionObserver`
+   * available), the contents are observed and no window listeners are added. Otherwise, listens
+   * to scroll and, optionally, resize events. Either way, detection is debounced via requestAnimationFrame.
    */
   setupListeners(): void {
     let timeout: number | null = null;
@@ -332,6 +355,16 @@ export default class ScrollSpy {
       if (timeout !== null) cancelAnimationFrame(timeout);
       timeout = requestAnimationFrame(() => this.detect());
     };
+
+    if (this.settings.trigger === 'intersection' && typeof IntersectionObserver !== 'undefined') {
+      const offset = typeof this.settings.offset === 'function' ? this.settings.offset() : this.settings.offset;
+      this._intersection = new IntersectionObserver(onScrollOrResize, {
+        rootMargin: `-${Math.max(0, offset)}px 0px 0px 0px`,
+        threshold: [0, 0.25, 0.5, 0.75, 1],
+      });
+      this.observeContents();
+      return;
+    }
 
     window.addEventListener('scroll', onScrollOrResize, false);
     this._listeners.push(['scroll', onScrollOrResize]);
@@ -346,6 +379,10 @@ export default class ScrollSpy {
    * Removes all registered event listeners.
    */
   destroyListeners(): void {
+    if (this._intersection) {
+      this._intersection.disconnect();
+      this._intersection = null;
+    }
     if (this._listeners) {
       this._listeners.forEach(([event, handler]) => {
         window.removeEventListener(event, handler, false);
@@ -360,6 +397,7 @@ export default class ScrollSpy {
    */
   setup(): void {
     this.getContents();
+    this.observeContents();
     this.detect();
   }
 
@@ -368,7 +406,19 @@ export default class ScrollSpy {
    */
   refresh(): void {
     this.getContents();
+    this.observeContents();
     this.detect();
+  }
+
+  /**
+   * Re-observes the current contents when the intersection trigger is active.
+   */
+  private observeContents(): void {
+    if (!this._intersection) return;
+    this._intersection.disconnect();
+    this.contents.forEach((content) => {
+      this._intersection?.observe(content);
+    });
   }
 
   /**

@@ -1,100 +1,77 @@
+# Labels for `actions/labeler@v7` (used by `.github/workflows/pr_triage.yml`). Each top-level entry of a label is
+# alternative (any match applies the label). The label names match `.github/reviewers.yml`.
 infra:
+  # Files under .github/ other than the workflows.
   - changed-files:
-      - any-glob-to-any-file: [
-        '!.github/workflows/**',
-        '.github/**',
-        '.editorconfig',
-        '.env*',
-        'Makefile',
-        'babel.config.js',
-        'eslint*.js',
-        'jest.config.js',
-        'release.config.js',
-        'vite.config.ts',
-        'tsconfig*.json',
-      ]
+      - all-globs-to-any-file: ['.github/**', '!.github/workflows/**']
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.editorconfig'
+          - '.env*'
+          - 'env.example'
+          - 'Makefile'
+          - 'biome.json'
+          - 'bunfig.toml'
+          - 'vite.config.ts'
+          - 'packages/*/vite.config.ts'
+          - 'tsconfig*.json'
+          - 'packages/*/tsconfig*.json'
 
 dependencies:
   - changed-files:
-      - any-glob-to-any-file: [
-        'bun.lock',
-        'package-lock.json',
-        'yarn.lock',
-      ]
+      - any-glob-to-any-file:
+          - 'package.json'
+          - 'packages/*/package.json'
+          - 'bun.lock'
 
 ci-cd:
   - changed-files:
-      - any-glob-to-any-file: [
-        '.github/workflows/**',
-        'Dockerfile',
-        'Jenkinsfile',
-      ]
+      - any-glob-to-any-file:
+          - '.github/workflows/**'
+          - 'pipelines/**'
 
 demo:
   - changed-files:
-      - any-glob-to-any-file: [
-        'demo/**'
-      ]
+      - any-glob-to-any-file: ['demo/**']
 
 demo-assets:
   - changed-files:
-      - any-glob-to-any-file: [
-        'demo/public/**'
-      ]
+      - any-glob-to-any-file: ['demo/public/**']
 
 demo-styles:
   - changed-files:
-      - any-glob-to-any-file: [
-        'demo/styles/**',
-      ]
+      - any-glob-to-any-file: ['demo/styles/**']
 
 demo-scripts:
   - changed-files:
-      - any-glob-to-any-file: [
-        'demo/scripts/**',
-      ]
+      - any-glob-to-any-file: ['demo/scripts/**']
 
 styles:
   - changed-files:
-      - any-glob-to-any-file: [
-        '**/*.scss',
-        '**/*.css',
-      ]
+      - any-glob-to-any-file: ['**/*.css']
 
 library:
   - changed-files:
-      - any-glob-to-any-file: [
-        'packages/**',
-      ]
+      - any-glob-to-any-file: ['packages/**']
 
 scrollspy-helper:
   - changed-files:
-      - any-glob-to-any-file: [
-        'packages/.helper/**'
-      ]
+      - any-glob-to-any-file: ['packages/.helper/**']
 
 scrollspy:
   - changed-files:
-      - any-glob-to-any-file: [ 'packages/scrollspy/**' ]
+      - any-glob-to-any-file: ['packages/scrollspy/**']
 
 tests-library:
   - changed-files:
-      - any-glob-to-any-file: [
-        'tests/**',
-        'test/**',
-        '**/spec/**',
-        '**/*.test.*',
-        '**/*.test-d.*',
-        '**/*.spec.*',
-      ]
+      - any-glob-to-any-file:
+          - '**/spec/**'
+          - '**/*.test.*'
+          - '**/*.spec.*'
 
 documentation:
   - changed-files:
-      - any-glob-to-any-file: [
-        'docs/**',
-        'AGENTS.md',
-        'CHANGELOG.md',
-        'CONTRIBUTING.md',
-        'LICENSE',
-        'README.md',
-      ]
+      - any-glob-to-any-file:
+          - 'docs/**'
+          - '**/*.md'
+          - 'LICENSE'

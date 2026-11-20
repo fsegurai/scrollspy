@@ -20,6 +20,7 @@
 - Coverage defaults are enforced by Bun config (`bunfig.toml`): threshold `0.9`, output `coverage/`.
 - Lint/format: Biome-driven, not ESLint — `bun run lint` (packages + demo), `bun run lint:check` (`biome check`, no fixes), `bun run lint:fix` / `bun run format` (`biome check --write`).
 - Security scan helpers live in `Makefile` (`make trivy`, `make trivy-full`, `make trivy-ci`).
+- CI: Azure DevOps is the source repository (`pipelines/.ado/*.yml`: PR checks, build, release, and the GitHub/GitLab mirror push). `.github/workflows/` runs on the public GitHub mirror only (checks, tests, docs, CodeQL, `bun audit`, a Trivy filesystem scan since the ADO PR pipeline runs with `security: false`, triage); a workflow may only call scripts that exist in `package.json`, and changes are applied in ADO, never merged on GitHub.
 
 ## Project-specific conventions
 - Style is Biome-driven (`biome.json`), not ESLint — single quotes, semicolons, 2-space indent, trailing commas where Biome's defaults apply.

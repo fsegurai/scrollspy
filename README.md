@@ -41,6 +41,8 @@ scroll position. Perfect for documentation sites, blogs, and landing pages with 
     - [TypeScript Example](#typescript-example)
 - [🧪 Demo Integration](#-demo-integration)
 - [⚙️ Options](#️-options)
+    - [Element References (Components)](#element-references-components)
+    - [Advanced Fragment Mapping (SPA/Angular)](#advanced-fragment-mapping-spaangular)
 - [📡 Events](#-events)
     - [`gumshoeactivate`](#gumshoeactivate)
     - [`gumshoedeactivate`](#gumshoedeactivate)
@@ -62,6 +64,9 @@ scroll position. Perfect for documentation sites, blogs, and landing pages with 
 - 🧭 Works with dynamic or static content
 - 🎯 Scroll offset for fixed headers
 - 🔄 Automatic DOM mutation observer (optional)
+- 🧱 Accepts element references (nav and tracked sections) for component-based apps
+- 👁️ Optional `IntersectionObserver` trigger instead of scroll listeners
+- ♿ `aria-current="location"` on the active link
 - 🎉 Type-safe custom activation events
 - 🧼 Clean API with init/refresh/destroy
 
@@ -205,7 +210,7 @@ All available options for customizing behavior:
 
 | Option              | Type                                          | Default           | Description                                                                                                                                                                    |
 |---------------------|-----------------------------------------------|-------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `nav`               | `string`                                      | —                 | **(Required)** Selector for the navigation container. This is the element ScrollSpy scans for links.                                                                           |
+| `nav`               | `string \| Element`                           | —                 | **(Required)** The navigation container, or a selector for it (the constructor's first argument). This is the element ScrollSpy scans for links.                              |
 | `content`           | `string`                                      | `[data-gumshoe]`  | Default selector used by the demo and dynamic-content workflows. The core lookup still resolves targets from nav fragments and `fragmentAttribute`.                            |
 | `nested`            | `boolean`                                     | `false`           | Adds a class to parent `<li>` items in nested TOC structures.                                                                                                                  |
 | `nestedClass`       | `string`                                      | `'active-parent'` | Class name for parent `<li>` elements when `nested` is `true`.                                                                                                                 |
@@ -216,10 +221,44 @@ All available options for customizing behavior:
 | `observe`           | `boolean`                                     | `false`           | Enables a `MutationObserver` that calls `refresh()` when observed DOM nodes change.                                                                                            |
 | `fragmentAttribute` | `string \| (item: Element) => string \| null` | `null`            | Attribute or function used to map nav items to content sections instead of relying on `href`. Supports full URLs like `/route#fragment` through the default hash parsing path. |
 | `navItemSelector`   | `string`                                      | `'a[href*="#"]'`  | Selector for nav items (anchors or other elements) that should be considered by ScrollSpy.                                                                                     |
+| `activeClass`       | `string`                                      | `'active'`        | Class added to the active nav item (the closest `<li>`, or the link itself).                                                                                                   |
+| `contents`          | `Element[] \| null`                           | `null`            | Content elements to track. Nav fragments are matched against their `id`s instead of `document.getElementById`, so targets in a shadow root or outside the document work.        |
+| `trigger`           | `'scroll' \| 'intersection'`                  | `'scroll'`        | What re-runs detection. `'intersection'` observes the tracked sections with an `IntersectionObserver` instead of window scroll/resize listeners. See below.                    |
+| `onActivate`        | `(content: Element, navItem: Element) => void` | `null`            | Called each time a section becomes active. Runs even when `events` is `false`.                                                                                                 |
+
+The active link also gets `aria-current="location"`, which is removed when it stops being active.
+
+**`trigger: 'intersection'`** adds no window listeners: detection runs when a tracked section crosses the `offset` line
+or changes visibility. Two differences from the default:
+
+- A function `offset` is read once, when the observer is created (call `destroy()` and create a new instance if it
+  changes).
+- `bottomThreshold` is applied only when an intersection change fires, so a short scroll at the very bottom that moves
+  no section across a boundary does not activate the last section.
+
+Where `IntersectionObserver` is unavailable, ScrollSpy falls back to the scroll listeners.
 
 > If you're using `observe: true`, make sure your headings or section wrappers have a consistent structure. The
 > `data-gumshoe` attribute is used by the demo and matches the default `content` selector, but section matching still
 > starts from the nav fragments themselves.
+
+---
+
+### Element References (Components)
+
+Pass the navigation element itself instead of a selector, so a component can create its own instance from its
+element reference — no global id, and several tables of contents can live on one page:
+
+```ts
+const spy = new ScrollSpy(tocElement, {
+    contents: headings,           // Element[]: only these are tracked
+    activeClass: 'is-active',
+    onActivate: (content, navItem) => navItem.scrollIntoView({ block: 'nearest' }),
+});
+
+// Later, when the component is destroyed:
+spy.destroy();
+```
 
 ---
 

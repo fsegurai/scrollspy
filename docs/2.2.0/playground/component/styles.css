@@ -1,0 +1,69 @@
+/* The two-column layout sets its own spacing, so the preview's default body padding is dropped. */
+body {
+  margin: 0;
+  padding: 0;
+  display: flex;
+}
+
+.toc {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  width: 160px;
+  padding: 16px;
+}
+
+.toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toc a {
+  display: block;
+  padding: 6px 10px;
+  border-left: 3px solid var(--pg-border);
+  color: var(--pg-text-muted);
+  text-decoration: none;
+}
+
+.toc a:hover {
+  color: var(--pg-text);
+}
+
+/* ScrollSpy adds `activeClass` ("is-active" in main.js) to the closest <li> of the matching link. */
+.toc li.is-active > a {
+  border-left-color: var(--pg-primary);
+  background: color-mix(in srgb, var(--pg-primary) 12%, transparent);
+  color: var(--pg-primary);
+  font-weight: 600;
+}
+
+main {
+  flex: 1;
+  padding: 0 24px;
+  border-left: 1px solid var(--pg-border);
+}
+
+section {
+  min-height: 80vh;
+  border-bottom: 1px solid var(--pg-border);
+}
+
+/* The active link also gets aria-current="location". */
+.toc a[aria-current="location"] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.toc .status {
+  margin: 12px 0 0;
+  font-size: 0.85em;
+  color: var(--pg-text-muted);
+}
+
+/* Padding instead of margin keeps the first section at the top, so it is active on load. */
+section h2 {
+  margin-top: 0;
+  padding-top: 24px;
+}
