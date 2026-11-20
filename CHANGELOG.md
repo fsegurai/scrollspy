@@ -51,6 +51,21 @@ No changes have been made yet.
   2.6 now checks by default, so the lint scope stays the same as with 2.5.
 - **manifest-generator 1.2.0** — the docs manifests use `@fsegurai/manifest-generator` `^1.2.0`, exempt from
   `minimumReleaseAge` as a first-party package; the generated docs output is unchanged.
+- **GitHub workflows** — one layout shared with the other Bun libraries (same jobs, triggers, permissions and
+  concurrency; only the repository's own scripts differ). Every workflow states its purpose, triggers and relation to
+  Azure DevOps (the source repository that mirrors to GitHub); read-only token by default with write scopes only on
+  the job that needs them; `shell: bash` everywhere, so piped commands fail on error (pipefail); `timeout-minutes` on
+  every job; `actions/checkout@v7`, `actions/github-script@v9`, `actions/labeler@v7`, `actions/upload-artifact@v7` and
+  `github/codeql-action@v4`; Bun pinned through `vars.BUN_VERSION` (default `1.4.3`) with `bun install
+  --frozen-lockfile --ignore-scripts`; checkouts without persisted credentials. Results go to job summaries; only
+  `pr_triage.yml` comments on pull requests (labels, assignment, a welcome on `opened`, a Dependabot notice, the
+  modified packages in the description). Dependabot is monthly and grouped, ignores Bun majors (action majors are
+  still proposed), uses `ci`/`build` commit prefixes, and its pull requests are notices to apply in Azure DevOps.
+  CodeQL, a reported `bun audit` and a Trivy filesystem scan (pinned to a verified commit of
+  `aquasecurity/trivy-action` v0.36.0, was `@master`; kept because the Azure DevOps PR pipeline runs without its
+  security stage); tests with coverage in `test.yml`; fixed Markdown link checks and leftover references. The PR type
+  check fails again on errors (a `| head` pipe hid them); the 7 TS4111 errors it had hidden in `spec/index.test.ts`
+  are fixed.
 
 ### 📚 Documentation
 

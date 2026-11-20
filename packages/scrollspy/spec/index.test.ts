@@ -956,7 +956,7 @@ describe('Scrollspy', () => {
         this.observed = [];
       }
     }
-    const g = globalThis as unknown as Record<string, unknown>;
+    const g = globalThis as unknown as { IntersectionObserver: unknown; requestAnimationFrame: unknown };
     let originalIO: unknown;
     let originalRaf: unknown;
 
