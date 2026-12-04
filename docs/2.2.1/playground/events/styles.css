@@ -1,0 +1,70 @@
+/* The two-column layout sets its own spacing, so the preview's default body padding is dropped. */
+body {
+  margin: 0;
+  padding: 0;
+  display: flex;
+}
+
+aside {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  width: 180px;
+  padding: 16px;
+}
+
+#toc ul {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+#toc a {
+  display: block;
+  padding: 6px 10px;
+  border-radius: var(--pg-radius);
+  color: var(--pg-text-muted);
+  text-decoration: none;
+}
+
+#toc a:hover {
+  color: var(--pg-text);
+}
+
+#toc li.active > a {
+  background: color-mix(in srgb, var(--pg-primary) 15%, transparent);
+  color: var(--pg-primary);
+  font-weight: 600;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#status {
+  padding: 6px 10px;
+  border: 1px solid var(--pg-border);
+  border-radius: var(--pg-radius);
+  background: var(--pg-surface);
+  color: var(--pg-text-muted);
+  font-size: 0.875rem;
+}
+
+main {
+  flex: 1;
+  padding: 0 24px;
+  border-left: 1px solid var(--pg-border);
+}
+
+section {
+  min-height: 70vh;
+  border-bottom: 1px solid var(--pg-border);
+}
+
+/* Padding instead of margin keeps the first section at the top, so it is active on load. */
+section h2 {
+  margin-top: 0;
+  padding-top: 24px;
+}

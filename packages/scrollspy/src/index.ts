@@ -366,11 +366,11 @@ export default class ScrollSpy {
       return;
     }
 
-    window.addEventListener('scroll', onScrollOrResize, false);
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
     this._listeners.push(['scroll', onScrollOrResize]);
 
     if (this.settings.reflow) {
-      window.addEventListener('resize', onScrollOrResize, false);
+      window.addEventListener('resize', onScrollOrResize, { passive: true });
       this._listeners.push(['resize', onScrollOrResize]);
     }
   }

@@ -1,0 +1,37 @@
+{
+  "imports": {
+    "@fsegurai/scrollspy": "https://cdn.jsdelivr.net/npm/@fsegurai/scrollspy@{version}/+esm"
+  },
+  "samples": [
+    {
+      "id": "basic",
+      "label": "Basic table of contents",
+      "description": "Highlights the sidebar link of the section currently in view.",
+      "files": ["index.html", "styles.css", "main.js"]
+    },
+    {
+      "id": "fixed-header",
+      "label": "Offset for a fixed header",
+      "description": "Uses the offset option so sections activate below a fixed header instead of behind it.",
+      "files": ["index.html", "styles.css", "main.js"]
+    },
+    {
+      "id": "nested",
+      "label": "Nested navigation",
+      "description": "Marks the parent items of the active link with the nested and nestedClass options.",
+      "files": ["index.html", "styles.css", "main.js"]
+    },
+    {
+      "id": "events",
+      "label": "Events and dynamic content",
+      "description": "Logs gumshoeactivate events and calls refresh() and destroy() as the page changes.",
+      "files": ["index.html", "styles.css", "main.js"]
+    },
+    {
+      "id": "component",
+      "label": "Element input and intersection trigger",
+      "description": "Passes the nav and section elements instead of selectors and re-runs detection from an IntersectionObserver.",
+      "files": ["index.html", "styles.css", "main.js"]
+    }
+  ]
+}

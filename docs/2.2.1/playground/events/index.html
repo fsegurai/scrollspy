@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ScrollSpy - events and dynamic content</title>
+</head>
+<body>
+  <aside>
+    <nav id="toc">
+      <ul>
+        <li><a href="#chapter-1">Chapter 1</a></li>
+        <li><a href="#chapter-2">Chapter 2</a></li>
+        <li><a href="#chapter-3">Chapter 3</a></li>
+      </ul>
+    </nav>
+    <div class="controls">
+      <button id="add" type="button">Add chapter</button>
+      <button id="toggle" type="button">Destroy</button>
+    </div>
+    <p id="status">Active: none</p>
+  </aside>
+
+  <main id="chapters">
+    <section id="chapter-1"><h2>Chapter 1</h2><p>Scroll and watch the console below the preview.</p></section>
+    <section id="chapter-2"><h2>Chapter 2</h2><p>Every change of section logs a deactivate and an activate event.</p></section>
+    <section id="chapter-3"><h2>Chapter 3</h2><p>"Add chapter" appends a section and calls <code>refresh()</code>.</p></section>
+  </main>
+</body>
+</html>
