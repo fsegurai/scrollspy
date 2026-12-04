@@ -1,0 +1,67 @@
+/* The two-column layout sets its own spacing, so the preview's default body padding is dropped. */
+body {
+  margin: 0;
+  padding: 0;
+  display: flex;
+}
+
+#toc {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  width: 180px;
+  padding: 16px;
+}
+
+#toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#toc ul ul {
+  margin-left: 10px;
+  padding-left: 8px;
+  border-left: 1px solid var(--pg-border);
+}
+
+#toc a {
+  display: block;
+  padding: 4px 8px;
+  border-radius: var(--pg-radius);
+  color: var(--pg-text-muted);
+  text-decoration: none;
+}
+
+#toc a:hover {
+  color: var(--pg-text);
+}
+
+/* The active link itself. */
+#toc li.active > a {
+  background: var(--pg-primary);
+  color: var(--pg-on-primary);
+}
+
+/* Its ancestors, through the `nestedClass` option ("is-open" in main.js). */
+#toc li.is-open > a {
+  background: color-mix(in srgb, var(--pg-primary) 15%, transparent);
+  color: var(--pg-primary);
+  font-weight: 600;
+}
+
+main {
+  flex: 1;
+  padding: 0 24px 40vh;
+  border-left: 1px solid var(--pg-border);
+}
+
+h2,
+h3 {
+  margin-top: 0;
+  padding-top: 24px;
+}
+
+p {
+  min-height: 50vh;
+}

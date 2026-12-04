@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ScrollSpy - fixed header</title>
+</head>
+<body>
+  <!-- The navigation lives in a fixed header that covers the top of the page. -->
+  <header id="site-header">
+    <strong>Docs</strong>
+    <nav id="toc">
+      <a href="#overview">Overview</a>
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="overview">
+      <h2>Overview</h2>
+      <p>Without an offset, a section would only activate once its top passes behind the header.</p>
+    </section>
+    <section id="features">
+      <h2>Features</h2>
+      <p>The <code>offset</code> option moves the activation line down by the header height.</p>
+    </section>
+    <section id="pricing">
+      <h2>Pricing</h2>
+      <p>Passing a function keeps the offset right when the header height changes.</p>
+    </section>
+    <section id="faq">
+      <h2>FAQ</h2>
+      <p>Try setting the offset to <code>0</code> in <code>main.js</code> and compare.</p>
+    </section>
+    <section id="contact">
+      <h2>Contact</h2>
+      <p>Near the bottom of the page the last section is activated (<code>bottomThreshold</code>).</p>
+    </section>
+  </main>
+</body>
+</html>

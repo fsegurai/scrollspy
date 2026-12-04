@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ScrollSpy - element input and intersection trigger</title>
+</head>
+<body>
+  <!-- No ids on the nav: main.js passes the element itself, as a component would. -->
+  <nav class="toc" aria-label="On this page">
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#elements">Element inputs</a></li>
+      <li><a href="#intersection">Intersection trigger</a></li>
+      <li><a href="#callback">onActivate</a></li>
+      <li><a href="#a11y">aria-current</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <section id="overview">
+      <h2>Overview</h2>
+      <p>This instance is created from element references and uses <code>trigger: 'intersection'</code>.</p>
+    </section>
+    <section id="elements">
+      <h2>Element inputs</h2>
+      <p>The constructor receives the nav element; <code>contents</code> receives the sections to track.</p>
+    </section>
+    <section id="intersection">
+      <h2>Intersection trigger</h2>
+      <p>No window scroll listener is added. Detection runs when a section crosses the offset line.</p>
+    </section>
+    <section id="callback">
+      <h2>onActivate</h2>
+      <p>The status line below the nav is updated from the <code>onActivate</code> callback.</p>
+    </section>
+    <section id="a11y">
+      <h2>aria-current</h2>
+      <p>The active link carries <code>aria-current="location"</code>; the stylesheet targets it directly.</p>
+    </section>
+  </main>
+</body>
+</html>

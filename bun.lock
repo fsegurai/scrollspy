@@ -13,7 +13,7 @@
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.10",
-        "@fsegurai/manifest-generator": "^1.2.0",
+        "@fsegurai/manifest-generator": "^1.2.1",
         "@types/jsdom": "^30.0.0",
         "@types/node": "^26.6.11",
         "@types/prismjs": "^1.26.6",
@@ -31,7 +31,7 @@
     },
     "packages/scrollspy": {
       "name": "@fsegurai/scrollspy",
-      "version": "2.2.0",
+      "version": "2.2.1",
     },
   },
   "packages": {
@@ -59,7 +59,7 @@
 
     "@exodus/bytes": ["@exodus/bytes@1.16.0", "", { "peerDependencies": { "@noble/hashes": "^1.8.0 || ^2.0.0" }, "optionalPeers": ["@noble/hashes"] }, "sha512-IcpW84uEn3N7ETtNZMlxKhfl6Pec8rUNGOTBtWbK1FKhJxIFAptZyVrvVRVBimAJxJCgc3PxepxkdWWG4DVzfA=="],
 
-    "@fsegurai/manifest-generator": ["@fsegurai/manifest-generator@1.2.0", "", { "dependencies": { "js-yaml": "^5.4.2" }, "bin": { "manifest-generator": "dist/cli.js" } }, "sha512-a7Hu+X45ipwcujCV8y4gvZEdyv5B9U05N1XLYynBR6U5qeeK30nfWNB8jIzVgbtPbr2a2UFpzh6Qr/G4i9Kv+A=="],
+    "@fsegurai/manifest-generator": ["@fsegurai/manifest-generator@1.2.1", "", { "dependencies": { "js-yaml": "^5.5.0" }, "bin": { "manifest-generator": "dist/cli.js" } }, "sha512-O7SQ/epFHf0zlAhWq6XWJbcgQCoxbHpn1YjR+pdnBLkdJiQ8sCYYaFS3JGMnLsh0OOOjQ6kEg81lgttwIOySMg=="],
 
     "@fsegurai/scrollspy": ["@fsegurai/scrollspy@workspace:packages/scrollspy"],
 

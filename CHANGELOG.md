@@ -11,6 +11,31 @@ No changes have been made yet.
 
 ---
 
+## [2.2.1] - 2026-12-03
+
+### 🔧 Changes
+
+- **Passive listeners** — the window `scroll` listener, and the `resize` listener when `reflow: true`, are now
+  registered with `{ passive: true }`. ScrollSpy never calls `preventDefault()`, so behavior is unchanged and the
+  browser no longer waits for the handler before scrolling.
+
+### 🔐 Security
+
+- **Update dependencies** — address potential vulnerabilities and/or improvements in development dependencies.
+	- Dependencies
+		- `marked` from `18.2.1` to `18.4.0`
+	- Dev Dependencies
+		- `@biomejs/biome` from `2.6.8` to `2.6.10`
+		- `@types/node` from `26.6.6` to `26.6.11`
+		- `@fsegurai/manifest-generator` from `1.2.0` to `1.2.1`
+		- `portless` from `0.18.1` to `0.19.0`
+		- `terser` from `5.51.2` to `5.51.4`
+		- `vite` from `8.3.8` to `8.4.1`
+
+**Full Changelog**: https://github.com/fsegurai/scrollspy/compare/v2.2.0...v2.2.1
+
+---
+
 ## [2.2.0] - 2026-11-19
 
 ### ✨ Features
@@ -405,7 +430,9 @@ No changes have been made yet.
 
 ---
 
-[unreleased]: https://github.com/fsegurai/scrollspy/compare/v2.2.0...HEAD
+[unreleased]: https://github.com/fsegurai/scrollspy/compare/v2.2.1...HEAD
+
+[2.2.1]: https://github.com/fsegurai/scrollspy/compare/v2.2.0...v2.2.1
 
 [2.2.0]: https://github.com/fsegurai/scrollspy/compare/v2.1.0...v2.2.0
 
