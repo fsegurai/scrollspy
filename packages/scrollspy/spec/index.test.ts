@@ -325,6 +325,17 @@ describe('Scrollspy', () => {
     expect(resizeCall).toBeDefined();
   });
 
+  test('setupListeners registers scroll and resize listeners as passive', () => {
+    const sp = new ScrollSpy('#nav', { reflow: true });
+    sp.setupListeners();
+
+    const scrollCall = spyScroll.mock.calls.find((call: readonly unknown[]) => call[0] === 'scroll');
+    const resizeCall = spyScroll.mock.calls.find((call: readonly unknown[]) => call[0] === 'resize');
+
+    expect(scrollCall?.[2]).toEqual({ passive: true });
+    expect(resizeCall?.[2]).toEqual({ passive: true });
+  });
+
   test('destroy clears current, removes active, and disconnects observer', () => {
     const sp = new ScrollSpy('#nav');
     sp.getContents();
